@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using TravelBooking.Core.Constants;
 using TravelBooking.Core.DTO.Payment;
 using TravelBooking.Core.Interface;
@@ -151,36 +151,64 @@ public class PaymentService : IPaymentService
                 "this booking.");
         }
 
-        var payment = new Payment
+        var txnId = string.IsNullOrWhiteSpace(dto.TransactionId)
+            ? $"AUTO_{Guid.NewGuid().ToString("N")[..10].ToUpper()}"
+            : dto.TransactionId.Trim();
+
+        await using var transaction =
+            await _paymentRepository
+                .BeginTransactionAsync();
+
+        try
         {
-            BookingId =
-                booking.BookingId,
+            // Automatic payment approval upon creation
+            var payment = new Payment
+            {
+                BookingId = booking.BookingId,
+                Amount = booking.TotalAmount,
+                PaymentMethod = NormalizePaymentMethod(dto.PaymentMethod),
+                TransactionId = txnId,
+                PaymentStatus = "Success",
+                PaymentDate = DateTime.UtcNow
+            };
 
-            Amount =
-                booking.TotalAmount,
+            await _paymentRepository.AddAsync(payment);
 
-            PaymentMethod =
-                NormalizePaymentMethod(
-                    dto.PaymentMethod),
+            // Automatically transition Booking to Confirmed
+            booking.BookingStatus = "Confirmed";
+            await _bookingRepository.UpdateAsync(booking);
 
-            TransactionId =
-                dto.TransactionId?.Trim(),
+            // Automatically transition ScheduleSeats from Reserved to Booked
+            foreach (var bookingSeat in booking.BookingSeats)
+            {
+                var scheduleSeat = await _scheduleSeatRepository.GetByIdAsync(
+                    bookingSeat.ScheduleId,
+                    bookingSeat.BusId,
+                    bookingSeat.SeatNumber);
 
-            PaymentStatus =
-                "Pending",
+                if (scheduleSeat is not null)
+                {
+                    scheduleSeat.SeatStatus = "Booked";
+                    await _scheduleSeatRepository.UpdateAsync(scheduleSeat);
+                }
+            }
 
-            PaymentDate =
-                DateTime.UtcNow
-        };
+            await _paymentRepository.SaveChangesAsync();
+            if (transaction != null)
+            {
+                await transaction.CommitAsync();
+            }
 
-        await _paymentRepository.AddAsync(
-            payment);
-
-        await _paymentRepository
-            .SaveChangesAsync();
-
-        return _mapper.Map<PaymentDto>(
-            payment);
+            return _mapper.Map<PaymentDto>(payment);
+        }
+        catch
+        {
+            if (transaction != null)
+            {
+                await transaction.RollbackAsync();
+            }
+            throw;
+        }
     }
 
     public async Task<PaymentDto> UpdateStatusAsync(

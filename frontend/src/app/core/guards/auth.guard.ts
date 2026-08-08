@@ -19,7 +19,7 @@ export const roleGuard = (allowedRoles: number[]): CanActivateFn => {
     const authService = inject(AuthService);
     const router = inject(Router);
 
-    const userRole = authService.userRole();
+    const userRole = Number(authService.userRole());
     if (allowedRoles.includes(userRole)) {
       return true;
     }

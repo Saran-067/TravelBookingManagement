@@ -29,7 +29,19 @@ export class TravelService {
 
   // --- City Endpoints ---
   getCities(): Observable<City[]> {
-    return this.http.get<City[]>(`${this.baseUrl}/City`);
+    return this.http.get<City[]>(`${this.baseUrl}/Cities`);
+  }
+
+  createCity(dto: { cityName: string; state: string }): Observable<City> {
+    return this.http.post<City>(`${this.baseUrl}/Cities`, dto);
+  }
+
+  updateCity(cityId: number, dto: { cityName: string; state: string }): Observable<City> {
+    return this.http.put<City>(`${this.baseUrl}/Cities/${cityId}`, dto);
+  }
+
+  deleteCity(cityId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/Cities/${cityId}`);
   }
 
   // --- BusType Endpoints ---
@@ -62,6 +74,23 @@ export class TravelService {
     status: string;
   }): Observable<RouteModel> {
     return this.http.post<RouteModel>(`${this.baseUrl}/Routes`, dto);
+  }
+
+  updateRoute(
+    routeId: number,
+    dto: {
+      sourceCityId: number;
+      destinationCityId: number;
+      distance: number;
+      estimatedDuration: string;
+      status: string;
+    }
+  ): Observable<RouteModel> {
+    return this.http.put<RouteModel>(`${this.baseUrl}/Routes/${routeId}`, dto);
+  }
+
+  deleteRoute(routeId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/Routes/${routeId}`);
   }
 
   // --- Buses Endpoints ---

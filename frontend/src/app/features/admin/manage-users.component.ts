@@ -164,18 +164,20 @@ export class ManageUsersComponent implements OnInit {
   }
 
   getRoleName(roleId: number): string {
-    if (roleId === 1) return 'Admin';
-    if (roleId === 2) return 'Passenger';
-    if (roleId === 3) return 'BusOperator';
-    if (roleId === 4) return 'Driver';
+    const r = Number(roleId);
+    if (r === 1) return 'Admin';
+    if (r === 2) return 'Passenger';
+    if (r === 3) return 'BusOperator';
+    if (r === 4) return 'Driver';
     return 'User';
   }
 
   getRoleClass(roleId: number): string {
-    if (roleId === 1) return 'admin';
-    if (roleId === 2) return 'passenger';
-    if (roleId === 3) return 'operator';
-    if (roleId === 4) return 'driver';
+    const r = Number(roleId);
+    if (r === 1) return 'admin';
+    if (r === 2) return 'passenger';
+    if (r === 3) return 'operator';
+    if (r === 4) return 'driver';
     return '';
   }
 

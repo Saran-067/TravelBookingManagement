@@ -54,6 +54,16 @@ export const routes: Routes = [
     loadComponent: () => import('./features/operator/operator-dashboard.component').then((m) => m.OperatorDashboardComponent),
   },
   {
+    path: 'operator/cities',
+    canActivate: [authGuard, roleGuard([3])],
+    loadComponent: () => import('./features/shared/manage-cities.component').then((m) => m.ManageCitiesComponent),
+  },
+  {
+    path: 'operator/routes',
+    canActivate: [authGuard, roleGuard([3])],
+    loadComponent: () => import('./features/shared/manage-routes.component').then((m) => m.ManageRoutesComponent),
+  },
+  {
     path: 'operator/buses',
     canActivate: [authGuard, roleGuard([3])],
     loadComponent: () => import('./features/operator/manage-buses.component').then((m) => m.ManageBusesComponent),
@@ -96,8 +106,18 @@ export const routes: Routes = [
     loadComponent: () => import('./features/admin/manage-users.component').then((m) => m.ManageUsersComponent),
   },
   {
-    path: 'admin/bus-types',
+    path: 'admin/cities',
     canActivate: [authGuard, roleGuard([1])],
+    loadComponent: () => import('./features/shared/manage-cities.component').then((m) => m.ManageCitiesComponent),
+  },
+  {
+    path: 'admin/routes',
+    canActivate: [authGuard, roleGuard([1])],
+    loadComponent: () => import('./features/shared/manage-routes.component').then((m) => m.ManageRoutesComponent),
+  },
+  {
+    path: 'admin/bus-types',
+    canActivate: [authGuard, roleGuard([1, 3])],
     loadComponent: () => import('./features/admin/manage-bus-types.component').then((m) => m.ManageBusTypesComponent),
   },
   {

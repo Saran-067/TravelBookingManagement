@@ -20,9 +20,9 @@ import { ToastService } from '../../core/services/toast.service';
         <!-- Pre-fill Quick Demo Accounts -->
         <div class="demo-pills">
           <span class="demo-label">Quick Demo:</span>
-          <button (click)="fillDemo('admin')" class="demo-btn admin">Admin</button>
-          <button (click)="fillDemo('operator')" class="demo-btn operator">Operator</button>
-          <button (click)="fillDemo('passenger')" class="demo-btn passenger">Passenger</button>
+          <button type="button" (click)="fillDemo('admin')" class="demo-btn admin">Admin</button>
+          <button type="button" (click)="fillDemo('operator')" class="demo-btn operator">Operator</button>
+          <button type="button" (click)="fillDemo('passenger')" class="demo-btn passenger">Passenger</button>
         </div>
 
         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
@@ -175,14 +175,17 @@ export class LoginComponent {
     this.authService.login({ email: email!, password: password! }).subscribe({
       next: (res) => {
         this.isLoading.set(false);
-        this.toastService.success(`Welcome back, ${res.user.name}!`);
+        if (res && res.user) {
+          this.toastService.success(`Welcome back, ${res.user.name}!`);
 
-        if (res.user.roleId === 1) {
-          this.router.navigate(['/admin/dashboard']);
-        } else if (res.user.roleId === 3) {
-          this.router.navigate(['/operator/dashboard']);
-        } else {
-          this.router.navigate(['/schedules']);
+          const roleId = Number(res.user.roleId);
+          if (roleId === 1) {
+            this.router.navigate(['/admin/dashboard']);
+          } else if (roleId === 3) {
+            this.router.navigate(['/operator/dashboard']);
+          } else {
+            this.router.navigate(['/schedules']);
+          }
         }
       },
       error: () => {

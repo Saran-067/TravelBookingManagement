@@ -13,8 +13,8 @@ import { ToastService } from '../../core/services/toast.service';
   template: `
     <div class="page-container">
       <div class="page-header">
-        <h1 class="page-title">My Bookings</h1>
-        <p class="page-subtitle">Manage your booked tickets, process pending payments, request refunds or post reviews</p>
+        <h1 class="page-title">My Bookings & Tickets</h1>
+        <p class="page-subtitle">View confirmed tickets, instant payment receipts, request cancellations or write reviews</p>
       </div>
 
       @if (isLoading()) {
@@ -31,7 +31,7 @@ import { ToastService } from '../../core/services/toast.service';
             <div class="glass-card booking-card">
               <div class="card-top">
                 <div>
-                  <span class="booking-id">Booking #{{ booking.bookingId }}</span>
+                  <span class="booking-id">Ticket #{{ booking.bookingId }}</span>
                   <span class="booking-date">{{ booking.bookingDate | date:'mediumDate' }}</span>
                 </div>
                 <app-status-badge [status]="booking.bookingStatus"></app-status-badge>
@@ -55,7 +55,7 @@ import { ToastService } from '../../core/services/toast.service';
               <div class="card-actions">
                 @if (booking.bookingStatus === 'PaymentPending') {
                   <button (click)="openPaymentModal(booking)" class="btn btn-primary btn-sm">
-                    💳 Pay Now
+                    💳 Pay & Instantly Confirm
                   </button>
                 }
 
@@ -81,12 +81,12 @@ import { ToastService } from '../../core/services/toast.service';
         <div class="modal-overlay">
           <div class="modal-content">
             <div class="modal-header">
-              <h3 class="modal-title">Complete Payment for #{{ activeBooking()?.bookingId }}</h3>
+              <h3 class="modal-title">Instant Payment for Ticket #{{ activeBooking()?.bookingId }}</h3>
               <button (click)="showPaymentModal.set(false)" class="close-btn">×</button>
             </div>
 
             <div class="form-group">
-              <label class="form-label">Total Amount to Pay</label>
+              <label class="form-label">Total Amount</label>
               <div class="amount-display">₹{{ activeBooking()?.totalAmount }}</div>
             </div>
 
@@ -100,14 +100,14 @@ import { ToastService } from '../../core/services/toast.service';
             </div>
 
             <div class="form-group">
-              <label class="form-label">Transaction Reference / UTR Number</label>
-              <input type="text" [(ngModel)]="transactionId" class="form-control" placeholder="e.g. TXN98765432" />
+              <label class="form-label">Transaction Reference (Auto-Generated)</label>
+              <input type="text" [(ngModel)]="transactionId" class="form-control" />
             </div>
 
             <div class="modal-actions">
               <button (click)="showPaymentModal.set(false)" class="btn btn-secondary">Cancel</button>
               <button (click)="submitPayment()" [disabled]="!transactionId" class="btn btn-primary">
-                Submit Payment
+                Confirm Instant Payment
               </button>
             </div>
           </div>
@@ -119,7 +119,7 @@ import { ToastService } from '../../core/services/toast.service';
         <div class="modal-overlay">
           <div class="modal-content">
             <div class="modal-header">
-              <h3 class="modal-title">Request Cancellation for #{{ activeBooking()?.bookingId }}</h3>
+              <h3 class="modal-title">Request Cancellation for Ticket #{{ activeBooking()?.bookingId }}</h3>
               <button (click)="showCancelModal.set(false)" class="close-btn">×</button>
             </div>
 
@@ -129,14 +129,14 @@ import { ToastService } from '../../core/services/toast.service';
                 [(ngModel)]="cancelReason"
                 class="form-control"
                 rows="3"
-                placeholder="Change of travel plans, unexpected emergency..."
+                placeholder="Change of travel plans..."
               ></textarea>
             </div>
 
             <div class="modal-actions">
               <button (click)="showCancelModal.set(false)" class="btn btn-secondary">Keep Ticket</button>
               <button (click)="submitCancellation()" [disabled]="!cancelReason" class="btn btn-danger">
-                Submit Request
+                Submit Cancellation Request
               </button>
             </div>
           </div>
@@ -148,7 +148,7 @@ import { ToastService } from '../../core/services/toast.service';
         <div class="modal-overlay">
           <div class="modal-content">
             <div class="modal-header">
-              <h3 class="modal-title">Review Journey #{{ activeBooking()?.bookingId }}</h3>
+              <h3 class="modal-title">Review Journey for Ticket #{{ activeBooking()?.bookingId }}</h3>
               <button (click)="showReviewModal.set(false)" class="close-btn">×</button>
             </div>
 
@@ -169,7 +169,7 @@ import { ToastService } from '../../core/services/toast.service';
                 [(ngModel)]="comments"
                 class="form-control"
                 rows="3"
-                placeholder="Clean bus, punctual timing, courteous driver..."
+                placeholder="Clean bus, punctual timing..."
               ></textarea>
             </div>
 
@@ -185,77 +185,23 @@ import { ToastService } from '../../core/services/toast.service';
     </div>
   `,
   styles: [`
-    .bookings-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 1.5rem;
-    }
-    .booking-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 1.25rem;
-    }
-    .booking-id {
-      display: block;
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: #fff;
-    }
-    .booking-date {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-    .card-middle {
-      background: rgba(15, 23, 42, 0.6);
-      border-radius: 12px;
-      padding: 1rem;
-      margin-bottom: 1.25rem;
-    }
-    .detail-item {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.88rem;
-      margin-bottom: 0.4rem;
-    }
+    .bookings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; }
+    .booking-card { display: flex; flex-direction: column; justify-content: space-between; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; }
+    .booking-id { display: block; font-size: 1.1rem; font-weight: 800; color: #fff; }
+    .booking-date { font-size: 0.78rem; color: var(--text-muted); }
+    .card-middle { background: rgba(15, 23, 42, 0.6); border-radius: 12px; padding: 1rem; margin-bottom: 1.25rem; }
+    .detail-item { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.4rem; }
     .detail-item:last-child { margin-bottom: 0; }
     .lbl { color: var(--text-muted); }
     .val { font-weight: 600; }
     .text-primary { color: var(--primary); }
     .font-bold { font-weight: 800; }
-    .card-actions {
-      display: flex;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-    .amount-display {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: var(--primary);
-    }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 1rem;
-      margin-top: 1.5rem;
-    }
-    .close-btn {
-      background: none;
-      border: none;
-      color: #fff;
-      font-size: 1.5rem;
-      cursor: pointer;
-    }
-    .loading-box, .empty-card {
-      text-align: center;
-      padding: 4rem;
-      color: var(--text-muted);
-    }
+    .card-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .amount-display { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem; }
+    .close-btn { background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+    .loading-box, .empty-card { text-align: center; padding: 4rem; color: var(--text-muted); }
     .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
   `]
 })
@@ -271,7 +217,6 @@ export class MyBookingsComponent implements OnInit {
   showCancelModal = signal(false);
   showReviewModal = signal(false);
 
-  // Form states
   paymentMethod = 'UPI';
   transactionId = '';
   cancelReason = '';
@@ -295,7 +240,7 @@ export class MyBookingsComponent implements OnInit {
 
   openPaymentModal(booking: Booking) {
     this.activeBooking.set(booking);
-    this.transactionId = 'TXN' + Math.floor(100000 + Math.random() * 900000);
+    this.transactionId = 'AUTO_' + Math.floor(100000 + Math.random() * 900000);
     this.showPaymentModal.set(true);
   }
 
@@ -311,7 +256,7 @@ export class MyBookingsComponent implements OnInit {
       })
       .subscribe({
         next: () => {
-          this.toastService.success('Payment submitted! Awaiting operator approval.');
+          this.toastService.success(`Payment successful! Ticket #${booking.bookingId} is now Confirmed.`);
           this.showPaymentModal.set(false);
           this.loadBookings();
         },

@@ -14,7 +14,7 @@ import { ToastService } from '../../core/services/toast.service';
     <div class="page-container">
       <div class="header-bar">
         <a [routerLink]="['/schedules', scheduleId, 'seats']" class="btn btn-secondary btn-sm">← Back to Seat Selection</a>
-        <h1 class="page-title">Passenger Details & Checkout</h1>
+        <h1 class="page-title">Passenger Details & Instant Checkout</h1>
       </div>
 
       <div class="checkout-layout">
@@ -62,11 +62,20 @@ import { ToastService } from '../../core/services/toast.service';
               }
             </div>
 
+            <div class="payment-method-selector">
+              <label class="form-label">Payment Method (Instant Auto-Approval)</label>
+              <select formControlName="paymentMethod" class="form-control">
+                <option value="UPI">UPI (GooglePay / PhonePe / Paytm)</option>
+                <option value="Card">Credit / Debit Card</option>
+                <option value="NetBanking">Net Banking</option>
+              </select>
+            </div>
+
             <button type="submit" [disabled]="checkoutForm.invalid || isSubmitting()" class="btn btn-primary btn-block btn-lg">
               @if (isSubmitting()) {
-                <span>Confirming Booking...</span>
+                <span>Processing Instant Payment & Confirmation...</span>
               } @else {
-                <span>Confirm Booking & Reserve</span>
+                <span>Pay ₹{{ getTotalFare() }} & Instantly Confirm Ticket</span>
               }
             </button>
           </form>
@@ -140,6 +149,14 @@ import { ToastService } from '../../core/services/toast.service';
       font-size: 0.85rem;
     }
     .fare-tag { color: var(--text-muted); font-size: 0.85rem; font-weight: 600; }
+    .payment-method-selector {
+      margin-top: 1.5rem;
+      margin-bottom: 1rem;
+      padding: 1rem;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 12px;
+    }
     .btn-block { width: 100%; margin-top: 1rem; }
     .btn-lg { padding: 0.95rem; font-size: 1rem; }
     .summary-card h3 { font-size: 1.2rem; font-weight: 700; }
@@ -164,6 +181,7 @@ export class CheckoutComponent implements OnInit {
 
   checkoutForm = this.fb.group({
     passengers: this.fb.array([]),
+    paymentMethod: ['UPI', Validators.required],
   });
 
   get passengers(): FormArray {
@@ -181,7 +199,6 @@ export class CheckoutComponent implements OnInit {
     if (state && state.selectedSeats && state.selectedSeats.length > 0) {
       this.selectedSeats = state.selectedSeats;
     } else {
-      // Fallback dummy seats if navigated directly
       this.selectedSeats = [{ scheduleId: this.scheduleId, busId: 1, seatNumber: 'A1', seatStatus: 'Available', fare: 1000 }];
     }
 
@@ -230,11 +247,29 @@ export class CheckoutComponent implements OnInit {
       seats: seatsPayload,
     };
 
+    const method = this.checkoutForm.value.paymentMethod || 'UPI';
+
+    // Step 1: Create Booking
     this.travelService.createBooking(payload).subscribe({
-      next: (res) => {
-        this.isSubmitting.set(false);
-        this.toastService.success('Booking created successfully! Please complete payment.');
-        this.router.navigate(['/passenger/bookings']);
+      next: (bookingRes) => {
+        // Step 2: Auto-Create Payment -> Immediately Auto-Approved on Backend!
+        this.travelService
+          .createPayment({
+            bookingId: bookingRes.bookingId,
+            paymentMethod: method,
+            transactionId: `AUTO_${Math.floor(100000 + Math.random() * 900000)}`,
+          })
+          .subscribe({
+            next: () => {
+              this.isSubmitting.set(false);
+              this.toastService.success(`Booking & Payment Confirmed! Ticket #${bookingRes.bookingId} is ready.`);
+              this.router.navigate(['/passenger/bookings']);
+            },
+            error: () => {
+              this.isSubmitting.set(false);
+              this.router.navigate(['/passenger/bookings']);
+            },
+          });
       },
       error: () => {
         this.isSubmitting.set(false);

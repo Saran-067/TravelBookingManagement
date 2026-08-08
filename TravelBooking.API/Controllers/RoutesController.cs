@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TravelBooking.Core.Constants;
 using TravelBooking.Core.DTO.Route;
@@ -21,13 +21,13 @@ public class RoutesController : ControllerBase
     }
 
     // GET: /api/Routes
-    //
-    // Admin, Customer and BusOperator can view routes.
+    // All authenticated users can view routes.
     [Authorize(
         Roles =
             RoleNames.Admin + "," +
             RoleNames.Passenger + "," +
-            RoleNames.BusOperator)]
+            RoleNames.BusOperator + "," +
+            RoleNames.Driver)]
     [HttpGet]
     public async Task<
         ActionResult<IEnumerable<RouteDto>>> GetAll()
@@ -39,13 +39,13 @@ public class RoutesController : ControllerBase
     }
 
     // GET: /api/Routes/1
-    //
-    // Admin, Customer and BusOperator can view a route.
+    // All authenticated users can view a route.
     [Authorize(
         Roles =
             RoleNames.Admin + "," +
             RoleNames.Passenger + "," +
-            RoleNames.BusOperator)]
+            RoleNames.BusOperator + "," +
+            RoleNames.Driver)]
     [HttpGet("{routeId:int}")]
     public async Task<ActionResult<RouteDto>> GetById(
         int routeId)
@@ -76,9 +76,8 @@ public class RoutesController : ControllerBase
     }
 
     // POST: /api/Routes
-    //
-    // Only BusOperator can create routes.
-    [Authorize(Roles = RoleNames.BusOperator)]
+    // Both Admin and BusOperator can create routes.
+    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.BusOperator)]
     [HttpPost]
     public async Task<ActionResult<RouteDto>> Create(
         [FromBody] CreateRouteDto dto)
@@ -113,9 +112,8 @@ public class RoutesController : ControllerBase
     }
 
     // PUT: /api/Routes/1
-    //
-    // Only BusOperator can update routes.
-    [Authorize(Roles = RoleNames.BusOperator)]
+    // Both Admin and BusOperator can update routes.
+    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.BusOperator)]
     [HttpPut("{routeId:int}")]
     public async Task<ActionResult<RouteDto>> Update(
         int routeId,
@@ -154,9 +152,8 @@ public class RoutesController : ControllerBase
     }
 
     // DELETE: /api/Routes/1
-    //
-    // Only BusOperator can delete routes.
-    [Authorize(Roles = RoleNames.BusOperator)]
+    // Both Admin and BusOperator can delete routes.
+    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.BusOperator)]
     [HttpDelete("{routeId:int}")]
     public async Task<IActionResult> Delete(
         int routeId)

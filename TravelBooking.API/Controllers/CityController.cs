@@ -130,8 +130,8 @@ public class CitiesController : ControllerBase
     }
 
     // DELETE: /api/Cities/5
-    // Only BusOperator can delete a city.
-    [Authorize(Roles = RoleNames.BusOperator)]
+    // Both Admin and BusOperator can delete a city.
+    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.BusOperator)]
     [HttpDelete("{cityId:int}")]
     public async Task<IActionResult> Delete(
         int cityId)

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TravelBooking.Core.Constants;
 using TravelBooking.Core.DTO.BusType;
@@ -63,8 +63,8 @@ public class BusTypesController : ControllerBase
     }
 
     // POST: /api/BusTypes
-    // Only Admin can create a Bus Type.
-    [Authorize(Roles = RoleNames.Admin)]
+    // Both Admin and BusOperator can create a Bus Type.
+    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.BusOperator)]
     [HttpPost]
     public async Task<ActionResult<BusTypeDto>> Create(
         [FromBody] CreateBusType dto)
@@ -92,8 +92,8 @@ public class BusTypesController : ControllerBase
     }
 
     // PUT: /api/BusTypes/1
-    // Only Admin can update a Bus Type.
-    [Authorize(Roles = RoleNames.Admin)]
+    // Both Admin and BusOperator can update a Bus Type.
+    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.BusOperator)]
     [HttpPut("{busTypeId:int}")]
     public async Task<ActionResult<BusTypeDto>> Update(
         int busTypeId,
@@ -132,8 +132,8 @@ public class BusTypesController : ControllerBase
     }
 
     // DELETE: /api/BusTypes/1
-    // Only Admin can delete a Bus Type.
-    [Authorize(Roles = RoleNames.Admin)]
+    // Both Admin and BusOperator can delete a Bus Type.
+    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.BusOperator)]
     [HttpDelete("{busTypeId:int}")]
     public async Task<IActionResult> Delete(
         int busTypeId)

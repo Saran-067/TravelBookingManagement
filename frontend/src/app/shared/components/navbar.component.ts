@@ -41,14 +41,17 @@ import { AuthService } from '../../core/services/auth.service';
             <a routerLink="/operator/dashboard" routerLinkActive="active" class="nav-item">
               <span class="nav-icon">📊</span> Dashboard
             </a>
+            <a routerLink="/operator/cities" routerLinkActive="active" class="nav-item">
+              <span class="nav-icon">🏙️</span> Cities
+            </a>
+            <a routerLink="/operator/routes" routerLinkActive="active" class="nav-item">
+              <span class="nav-icon">🗺️</span> Routes
+            </a>
             <a routerLink="/operator/buses" routerLinkActive="active" class="nav-item">
               <span class="nav-icon">🚍</span> Manage Buses
             </a>
             <a routerLink="/operator/schedules" routerLinkActive="active" class="nav-item">
               <span class="nav-icon">📅</span> Schedules
-            </a>
-            <a routerLink="/operator/bookings" routerLinkActive="active" class="nav-item">
-              <span class="nav-icon">📝</span> Bookings
             </a>
             <a routerLink="/operator/payments" routerLinkActive="active" class="nav-item">
               <span class="nav-icon">💰</span> Payments
@@ -56,17 +59,20 @@ import { AuthService } from '../../core/services/auth.service';
             <a routerLink="/operator/cancellations" routerLinkActive="active" class="nav-item">
               <span class="nav-icon">❌</span> Cancellations
             </a>
-            <a routerLink="/operator/reviews" routerLinkActive="active" class="nav-item">
-              <span class="nav-icon">🌟</span> Reviews
-            </a>
           }
 
           @if (authService.isAdmin()) {
             <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
-              <span class="nav-icon">👑</span> Admin Panel
+              <span class="nav-icon">👑</span> Dashboard
             </a>
             <a routerLink="/admin/users" routerLinkActive="active" class="nav-item">
               <span class="nav-icon">👥</span> Users
+            </a>
+            <a routerLink="/admin/cities" routerLinkActive="active" class="nav-item">
+              <span class="nav-icon">🏙️</span> Cities
+            </a>
+            <a routerLink="/admin/routes" routerLinkActive="active" class="nav-item">
+              <span class="nav-icon">🗺️</span> Routes
             </a>
             <a routerLink="/admin/bus-types" routerLinkActive="active" class="nav-item">
               <span class="nav-icon">🏷️</span> Bus Types
@@ -136,6 +142,7 @@ import { AuthService } from '../../core/services/auth.service';
       display: flex;
       align-items: center;
       gap: 0.5rem;
+      flex-wrap: wrap;
     }
     .nav-item {
       display: flex;

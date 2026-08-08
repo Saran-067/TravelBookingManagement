@@ -19,13 +19,14 @@ export class AuthService {
   currentUser = signal<User | null>(null);
   authToken = signal<string | null>(null);
 
-  // Computed signals
+  // Computed signals with numeric type enforcement
   isAuthenticated = computed(() => !!this.authToken() && !!this.currentUser());
-  userRole = computed(() => this.currentUser()?.roleId || 0);
+  userRole = computed(() => Number(this.currentUser()?.roleId || 0));
 
   isAdmin = computed(() => this.userRole() === 1);
   isPassenger = computed(() => this.userRole() === 2);
   isBusOperator = computed(() => this.userRole() === 3);
+  isDriver = computed(() => this.userRole() === 4);
 
   constructor() {
     this.loadFromStorage();

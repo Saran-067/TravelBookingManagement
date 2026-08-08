@@ -1,4 +1,5 @@
-﻿    using AutoMapper;
+    using AutoMapper;
+
     using Microsoft.AspNetCore.Identity;
     using TravelBooking.Core.Constants;
     using TravelBooking.Core.DTO.User;
@@ -14,15 +15,18 @@ namespace TravelBooking.Core.Services;
     public class UserService : IUserService
     {
         private readonly IUserRepository _userRepository;
+        private readonly IBusOperatorRepository _busOperatorRepository;
         private readonly IMapper _mapper;
         private readonly IPasswordHasher<User> _passwordHasher;
 
         public UserService(
             IUserRepository userRepository,
+            IBusOperatorRepository busOperatorRepository,
             IMapper mapper,
             IPasswordHasher<User> passwordHasher)
         {
             _userRepository = userRepository;
+            _busOperatorRepository = busOperatorRepository;
             _mapper = mapper;
             _passwordHasher = passwordHasher;
         }
@@ -90,6 +94,21 @@ namespace TravelBooking.Core.Services;
 
             await _userRepository.AddAsync(user);
             await _userRepository.SaveChangesAsync();
+
+            if (targetRoleId == RoleIds.BusOperator)
+            {
+                var busOperator = new BusOperator
+                {
+                    UserId = user.UserId,
+                    OperatorName = string.IsNullOrWhiteSpace(user.Name) ? "Bus Operator" : user.Name,
+                    Phone = user.Phone,
+                    Address = user.Address ?? string.Empty,
+                    Status = "Active"
+                };
+
+                await _busOperatorRepository.AddAsync(busOperator);
+                await _busOperatorRepository.SaveChangesAsync();
+            }
 
             var createdUser =
                 await _userRepository.GetByIdAsync(user.UserId)
