@@ -1,4 +1,5 @@
     using AutoMapper;
+
     using Microsoft.AspNetCore.Identity;
     using TravelBooking.Core.Constants;
     using TravelBooking.Core.DTO.User;

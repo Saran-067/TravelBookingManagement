@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TravelBooking.Core.Constants;
 using TravelBooking.Core.DTO.City;
@@ -61,8 +61,8 @@ public class CitiesController : ControllerBase
     }
 
     // POST: /api/Cities
-    // Both Admin and BusOperator can add a city.
-    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.BusOperator)]
+    // Only BusOperator can add a city.
+    [Authorize(Roles = RoleNames.BusOperator)]
     [HttpPost]
     public async Task<ActionResult<CityDto>> Create(
         [FromBody] CreateCityDto dto)
@@ -90,8 +90,8 @@ public class CitiesController : ControllerBase
     }
 
     // PUT: /api/Cities/5
-    // Both Admin and BusOperator can update a city.
-    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.BusOperator)]
+    // Only BusOperator can update a city.
+    [Authorize(Roles = RoleNames.BusOperator)]
     [HttpPut("{cityId:int}")]
     public async Task<ActionResult<CityDto>> Update(
         int cityId,
